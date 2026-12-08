@@ -147,6 +147,83 @@ test.describe("Generation progress binds to real stage events", () => {
     ]);
   });
 
+  test("desktop: the prompt recap uses the available height during generation", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openHome(page);
+    const pipeline = await routePipelineStages(page, { hold: ["generator"] });
+    const prompt = [
+      "Build a focus interval timer.",
+      "Show a circular countdown.",
+      "Set the focus and break times.",
+      "Display which round is active.",
+      "Start, pause, resume or skip.",
+      "Keep elapsed time when paused.",
+      "Show a summary after the run.",
+      "Include partially used breaks.",
+      "It should work offline.",
+      "Keep the full prompt visible.",
+    ].join("\n");
+    await page.locator("#pipeline-input").fill(prompt);
+    await page.locator("#hero-send").click();
+    try {
+      await expect(stage(page, 2)).toHaveAttribute("data-state", "active");
+      const recap = page.locator("#pipeline-submitted-prompt");
+      await expect(recap).toBeVisible();
+      const layout = await recap.evaluate(el => ({
+        fullText: el.textContent,
+        whiteSpace: getComputedStyle(el).whiteSpace,
+        overflow: el.scrollHeight - el.clientHeight,
+      }));
+      expect(layout.fullText).toBe(prompt);
+      expect(layout.overflow).toBeLessThanOrEqual(1);
+      expect(layout.whiteSpace).toBe("pre-wrap");
+      await expect(page.locator("#pipeline-edit-prompt")).toBeInViewport();
+    } finally {
+      pipeline.release("generator");
+    }
+  });
+
+  for (const width of [1440, 390]) {
+    test(`long prompt is reachable without hiding Edit prompt at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 850 });
+      await openHome(page);
+      const pipeline = await routePipelineStages(page, { hold: ["generator"] });
+      const prompt = Array.from({ length: 35 }, (_, i) => `Line ${i + 1}: preserve this part of the prompt.`).join("\n");
+      await page.locator("#pipeline-input").fill(prompt);
+      await page.locator("#hero-send").click();
+      try {
+        await expect(stage(page, 2)).toHaveAttribute("data-state", "active");
+        const recap = page.locator("#pipeline-submitted-prompt");
+        const edit = page.locator("#pipeline-edit-prompt");
+        await expect(recap).toBeVisible();
+        await expect(recap).toContainText("Line 35:");
+        const dimensions = await recap.evaluate(el => ({
+          scroll: el.scrollHeight - el.clientHeight,
+          sideways: el.scrollWidth - el.clientWidth,
+        }));
+        expect(dimensions.sideways).toBeLessThanOrEqual(1);
+        if (width > 920) {
+          expect(dimensions.scroll).toBeGreaterThan(0);
+          await recap.focus();
+          await expect(recap).toBeFocused();
+          await page.keyboard.press("End");
+          await expect.poll(() => recap.evaluate(el =>
+            el.scrollHeight - el.clientHeight - el.scrollTop,
+          )).toBeLessThanOrEqual(2);
+          await page.keyboard.press("Tab");
+          await expect(edit).toBeFocused();
+          await expect(edit).toBeInViewport();
+        } else {
+          expect(dimensions.scroll).toBeLessThanOrEqual(1);
+          await edit.scrollIntoViewIfNeeded();
+          await expect(edit).toBeInViewport();
+        }
+      } finally {
+        pipeline.release("generator");
+      }
+    });
+  }
+
   test("announces the current stage politely and reaches every stage by keyboard", async ({ page }) => {
     await openHome(page);
     const pipeline = await routePipelineStages(page, { hold: ["review"] });

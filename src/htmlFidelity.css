@@ -140,7 +140,7 @@ body[data-shell-view="account"] .viewport, body[data-shell-view="plans"] .viewpo
   #generation-stage, body.results-fullscreen #generation-stage { position:relative; inset:auto; width:100%; transform:none; padding:28px 20px; flex:1; }
   #main-stage-container, body.results-fullscreen #main-stage-container { grid-template-columns:minmax(0,1fr); min-height:0; height:auto; border-radius:18px; }
   #main-stage-container .pipeline-prompt-recap { padding:22px; border-right:0; border-top:1px solid var(--border); }
-  #main-stage-container .pipeline-prompt-text { margin:8px 0 20px; font-size:15px; max-height:100px; }
+  #main-stage-container .pipeline-prompt-text { margin:8px 0 20px; font-size:15px; }
   body.results-fullscreen .pipeline-prompt-edit { margin-bottom:0; }
   #pipeline-progress .pipeline-view { padding:34px 24px; min-height:300px; }
   #results-view { height:auto; padding:22px; overflow:visible; }
