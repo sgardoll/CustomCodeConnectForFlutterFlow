@@ -215,7 +215,10 @@ test.describe("Generation progress binds to real stage events", () => {
           await expect(edit).toBeInViewport();
         } else {
           expect(dimensions.scroll).toBeLessThanOrEqual(1);
-          await edit.scrollIntoViewIfNeeded();
+          await expect(edit).not.toBeInViewport();
+          await page.mouse.move(width / 2, 425);
+          await page.mouse.wheel(0, 2000);
+          await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
           await expect(edit).toBeInViewport();
         }
       } finally {
