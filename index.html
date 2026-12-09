@@ -1747,6 +1747,7 @@
         display: flex;
         flex-direction: column;
         min-width: 0;
+        min-height: 0;
         padding: 30px;
         border-right: 1px solid var(--border);
       }
@@ -1762,10 +1763,16 @@
         line-height: 1.5;
         color: var(--fg);
         overflow-wrap: anywhere;
-        max-height: 146px;
-        overflow: auto;
+        white-space: pre-wrap;
+        /* Fill the sidebar without letting a long prompt grow the desktop
+           stage or push Edit prompt outside it. The text scrolls instead. */
+        flex: 1 1 0;
+        min-height: 0;
+        contain: size;
+        overflow-y: auto;
       }
       .pipeline-prompt-edit {
+        flex: none;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -2013,7 +2020,10 @@
         .pipeline-prompt-text {
           margin: 8px 0 20px;
           font-size: 15px;
-          max-height: 100px;
+          /* The stacked panel grows with the prompt and scrolls as one page. */
+          flex: none;
+          contain: none;
+          overflow: visible;
         }
       }
       @media (max-width: 640px) {
@@ -2668,6 +2678,11 @@
       body {
         overflow-x: hidden;
         -webkit-overflow-scrolling: touch;
+      }
+      @media (max-width: 920px) {
+        body {
+          overflow-y: auto;
+        }
       }
 
       .topbar {
@@ -3378,8 +3393,8 @@
       <div class="generation-stage" id="generation-stage" aria-label="Generation results" inert hidden>
 <div class="main-stage" id="main-stage-container">
           <aside class="pipeline-prompt-recap">
-            <p class="pipeline-prompt-kicker">Your prompt</p>
-            <p class="pipeline-prompt-text" id="pipeline-submitted-prompt"></p>
+            <p class="pipeline-prompt-kicker" id="pipeline-prompt-label">Your prompt</p>
+            <div class="pipeline-prompt-text" id="pipeline-submitted-prompt" role="region" aria-labelledby="pipeline-prompt-label" tabindex="0"></div>
             <button class="pipeline-prompt-edit" type="button" id="pipeline-edit-prompt" onclick="editPipelinePrompt()">Edit prompt</button>
           </aside>
           <!-- Ready / Paywall states -->
