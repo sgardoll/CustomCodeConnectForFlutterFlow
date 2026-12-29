@@ -6,10 +6,10 @@ import 'package:ccc_ffai_runner/request_validation.dart';
 import 'package:ccc_ffai_runner/run_record.dart';
 import 'package:ccc_ffai_runner/sha256.dart';
 
-// The lowest flutterflow_cli the vendored FlutterFlow AI snapshot accepts. The
-// image pins FLUTTERFLOW_CLI_VERSION to this (see Dockerfile); it must be kept
-// in lockstep there, and it is what the health route reports as the required minimum.
-const minCliVersion = '0.0.48';
+// The CLI version this runner is built and tested against. Keep it in lockstep
+// with FLUTTERFLOW_CLI_VERSION in the Dockerfile. The upstream signed SDK may
+// require a different minimum; the health route reports this runner pin.
+const minCliVersion = '0.0.56';
 
 /// The liveness/version route the container actually serves. Must not be a
 /// path Google's front end reserves ('/healthz'), or Cloud Run answers it and
